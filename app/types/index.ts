@@ -1,7 +1,7 @@
 export interface Row {
   name: string;
   status: "complete" | "not-started";
-  id: string;
+  roundNumber: number;
 }
 
 export type VoiceRecognitionAction = "complete" | "delete";

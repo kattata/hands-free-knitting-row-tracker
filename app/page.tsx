@@ -2,72 +2,53 @@
 
 import { useState } from "react";
 import ActivateVoiceRecognition from "./global/ActivateVoiceRecognition";
-import RowTracker from "./global/RowTracker";
 import { Row, VoiceRecognitionAction } from "./types";
+import { TrackerList } from "./global/TrackerList";
+import { HIGHLIGHTED_ROW_INDEX } from "./constants";
 
 export default function Home() {
-  // Id is the same value as key
-  const [rows, setRows] = useState<Record<string, Row>>({
-    "1": {
-      id: "1",
+  const [rows, setRows] = useState<Row[]>([
+    {
       name: "1",
       status: "complete",
+      roundNumber: 1,
     },
-    "2": {
-      id: "2",
+    {
       name: "2",
-      status: "not-started",
+      status: "complete",
+      roundNumber: 1,
     },
-    "3": {
-      id: "3",
+    {
       name: "3",
-      status: "not-started",
+      status: "complete",
+      roundNumber: 1,
     },
-    "4": {
-      id: "4",
+    {
       name: "4",
-      status: "not-started",
+      status: "complete",
+      roundNumber: 1,
     },
-  });
+  ]);
 
   function handleAction(action: VoiceRecognitionAction) {
-    const rowValues = Object.values(rows);
-
-    const newRows = { ...rows };
-
     if (action === "complete") {
-      // Find last incomplete row
-      const rowToComplete = rowValues.find(
-        (value) => value.status === "not-started",
-      );
+      const roundNumber = Math.ceil((rows.length + 1) / HIGHLIGHTED_ROW_INDEX);
 
-      const nextRowKey = rowToComplete?.id;
-
-      if (!nextRowKey) {
-        console.error("No row to complete found!");
-        return;
-      }
-
-      newRows[nextRowKey].status = "complete";
+      setRows([
+        ...rows,
+        {
+          name: String(rows.length + 1),
+          status: "complete",
+          roundNumber,
+        },
+      ]);
     }
 
     if (action === "delete") {
-      // Find last complete row
-      const rowToUndo = rowValues.findLast(
-        (value) => value.status === "complete",
-      );
+      const newRows = [...rows].slice(0, -1);
 
-      const nextRowKey = rowToUndo?.id;
-
-      if (!nextRowKey) {
-        console.error("No row to delete found!");
-        return;
-      }
-
-      newRows[nextRowKey].status = "not-started";
+      setRows(newRows);
     }
-
-    setRows(newRows);
   }
 
   return (
@@ -78,7 +59,7 @@ export default function Home() {
         </h1>
         <div className="min-h-125">
           <ActivateVoiceRecognition onAction={handleAction} />
-          <RowTracker rows={rows} />
+          <TrackerList rows={rows} />
         </div>
       </main>
     </div>
