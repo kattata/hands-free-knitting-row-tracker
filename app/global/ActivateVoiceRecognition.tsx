@@ -1,8 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { VoiceRecognitionAction } from "../types";
 
-export default function ActivateVoiceRecognition() {
+interface Props {
+  onAction: (action: VoiceRecognitionAction) => void;
+}
+
+export default function ActivateVoiceRecognition({ onAction }: Props) {
+  const [isListening, setIsListening] = useState(false);
+  const [result, setResult] = useState("");
+
   const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -12,9 +20,6 @@ export default function ActivateVoiceRecognition() {
   recognition.lang = "en-US";
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
-
-  const [isListening, setIsListening] = useState(false);
-  const [result, setResult] = useState("");
 
   function handleStart() {
     recognition.start();
@@ -28,14 +33,27 @@ export default function ActivateVoiceRecognition() {
 
   recognition.onresult = (event) => {
     if (event.results[0][0].confidence > 0.8) {
-      setResult(event.results[0][0].transcript);
+      const transcript = event.results[0][0].transcript;
+      setResult(transcript);
+
+      if (transcript === "complete") {
+        onAction("complete");
+      }
+
+      if (transcript === "undo") {
+        onAction("undo");
+      }
     } else {
       setResult("Not sure what you said... Please repeat.");
     }
   };
 
+  recognition.onspeechend = () => {
+    setIsListening(false);
+  };
+
   return (
-    <div className="min-h-125">
+    <div className="">
       <div>Say &quot;Complete&quot; to mark a complete row</div>
 
       <div className="flex gap-2 items-center">
