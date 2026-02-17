@@ -36,12 +36,12 @@ export default function ActivateVoiceRecognition({ onAction }: Props) {
       const transcript = event.results[0][0].transcript;
       setResult(transcript);
 
-      if (transcript === "complete") {
+      if (transcript.includes("complete")) {
         onAction("complete");
       }
 
-      if (transcript === "undo") {
-        onAction("undo");
+      if (transcript.includes("delete")) {
+        onAction("delete");
       }
     } else {
       setResult("Not sure what you said... Please repeat.");

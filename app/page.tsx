@@ -6,30 +6,65 @@ import RowTracker from "./global/RowTracker";
 import { Row, VoiceRecognitionAction } from "./types";
 
 export default function Home() {
+  // Id is the same value as key
   const [rows, setRows] = useState<Record<string, Row>>({
     "1": {
+      id: "1",
       name: "1",
       status: "complete",
     },
     "2": {
+      id: "2",
       name: "2",
+      status: "not-started",
+    },
+    "3": {
+      id: "3",
+      name: "3",
+      status: "not-started",
+    },
+    "4": {
+      id: "4",
+      name: "4",
       status: "not-started",
     },
   });
 
   function handleAction(action: VoiceRecognitionAction) {
-    const rowKeys = Object.keys(rows);
-
-    const lastRowKey = rowKeys[rowKeys.length - 1];
+    const rowValues = Object.values(rows);
 
     const newRows = { ...rows };
 
     if (action === "complete") {
-      newRows[lastRowKey].status = "complete";
+      // Find last incomplete row
+      const rowToComplete = rowValues.find(
+        (value) => value.status === "not-started",
+      );
+
+      const nextRowKey = rowToComplete?.id;
+
+      if (!nextRowKey) {
+        console.error("No row to complete found!");
+        return;
+      }
+
+      newRows[nextRowKey].status = "complete";
     }
 
-    if (action === "undo") {
-      newRows[lastRowKey].status = "not-started";
+    if (action === "delete") {
+      // Find last complete row
+      const rowToUndo = rowValues.findLast(
+        (value) => value.status === "complete",
+      );
+
+      const nextRowKey = rowToUndo?.id;
+
+      if (!nextRowKey) {
+        console.error("No row to delete found!");
+        return;
+      }
+
+      newRows[nextRowKey].status = "not-started";
     }
 
     setRows(newRows);
